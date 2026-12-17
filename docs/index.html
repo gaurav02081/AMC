@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMCFlow demo</title>
+<meta name="claude:search" content="A product demo for AMCFlow, software that schedules annual maintenance contract (AMC) visits for water purifier and other service businesses and sends WhatsApp reminders. Visitors stamp a yellow service card, then try a working demo as a manager or technician, move the date forward and watch visits, renewals and reminders happen. It ends with the product roadmap and the project's payment milestones.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: the AMC service card stuck on every purifier is the hero. Water-ice ground, deep teal ink, service-sticker yellow. Archivo condensed for printed-label headings, Public Sans for reading. */
+:root{color-scheme:light dark;--bg:light-dark(#e4f1f3,#082731);--panel:light-dark(#ffffff,#0e3440);--ink:light-dark(#0b2e3a,#e4f1f3);--soft:light-dark(#4d6d77,#9cbcc4);--line:light-dark(#c3dade,#1f4c59);--deep:#0b2e3a;--sun:#f5c518;--sun-ink:#2b2100;--over:light-dark(#b8341f,#ff8a73);--due:light-dark(#9a6a00,#f5c518);--done:light-dark(#1f7a4d,#6fd6a2);--wa:light-dark(#dcf8c6,#1d4d3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:80%;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);padding:0 16px;font-weight:600}
+button.go{background:var(--ink);color:var(--bg)}button.sun{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scroll{overflow-x:auto}.muted{color:var(--soft)}.note{font-size:13px;color:var(--soft)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#e4f1f3}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.logo{font-family:Archivo,sans-serif;font-stretch:75%;font-weight:900;font-size:26px;letter-spacing:.01em;color:#e4f1f3;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:18px;height:24px;background:var(--sun);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;display:inline-block}
+header nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+header nav a{color:#e4f1f3;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+header nav a:hover{background:#15495a}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#top"><i aria-hidden="true"></i>AMCFlow</a>
+  <nav aria-label="Sections"><a href="#demo">Try the demo</a><a href="#plans">Plans</a><a href="#project">Project and payment</a></nav>
+</div></header>
+
+<style>
+.hero{padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(44px,6.6vw,84px);font-weight:900;font-stretch:75%;letter-spacing:-.01em}
+.hero p.lead{font-size:clamp(17px,1.6vw,20px);max-width:34em;margin:22px 0 28px}
+.hero ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px}
+.hero li{display:flex;gap:12px;align-items:baseline}.hero li b{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink);transform:translateY(1px)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none}
+.cta .p{background:var(--ink);color:var(--bg)}.cta .s{border:1.5px solid var(--ink);color:var(--ink)}
+/* the service card */
+.stage{position:relative;display:grid;gap:16px;justify-items:center}
+.card{width:min(100%,500px);background:var(--sun);color:var(--sun-ink);border-radius:18px;padding:22px 22px 18px;box-shadow:0 2px 0 #c99f00,0 24px 48px -24px #0b2e3a80;transform:rotate(-1.4deg);position:relative}
+.card::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:20px;background:#fff8;transform:translateX(-50%) rotate(2deg);border-radius:3px}
+.card h3{font-size:30px;font-weight:900;font-stretch:75%}
+.card .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:12px 0 16px;font-size:14px}
+.card .meta span:nth-child(odd){opacity:.75}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{aspect-ratio:1/1.15;border:2px dashed #2b210088;border-radius:10px;display:grid;place-items:center;text-align:center;position:relative;padding:6px;font-size:12px}
+.slot small{position:absolute;top:6px;left:8px;font-weight:700;font-size:13px}
+.slot .due{opacity:.8;margin-top:14px}
+.stamp{width:86%;aspect-ratio:1;border:3px solid #b8341f;color:#b8341f;border-radius:50%;display:grid;place-items:center;transform:rotate(-14deg);font-family:Archivo,sans-serif;font-weight:900;font-stretch:75%;font-size:clamp(13px,2.2vw,17px);line-height:1.05;background:#fff3;animation:thump .35s ease-out}
+.stamp em{display:block;font-style:normal;font-family:"Public Sans";font-weight:700;font-size:10px}
+@keyframes thump{0%{transform:rotate(-14deg) scale(1.8);opacity:0}70%{transform:rotate(-14deg) scale(.94);opacity:1}100%{transform:rotate(-14deg) scale(1)}}
+.card .row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.card button{border-color:var(--sun-ink);color:var(--sun-ink)}.card button.go{background:var(--sun-ink);color:var(--sun)}
+.bubble{width:min(100%,440px);background:var(--wa);color:var(--ink);border-radius:14px 14px 14px 4px;padding:12px 14px 8px;font-size:15px;box-shadow:0 1px 0 #0002;justify-self:start;margin-left:clamp(0px,4vw,40px)}
+.bubble .from{font-size:12px;font-weight:700;color:var(--done)}.bubble .t{font-size:11px;color:var(--soft);text-align:right}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.bubble{margin-left:0}}
+</style>
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Every AMC visit on time. Every renewal collected.</h1>
+    <p class="lead">AMCFlow plans the four yearly services for every AMC customer, puts each visit in the right technician's list 15 days ahead, and reminds customers on WhatsApp, so no service and no renewal is missed.</p>
+    <ul>
+      <li><b></b><span>AMC with System, AMC only and one-time service customers in one place</span></li>
+      <li><b></b><span>Each technician sees only their own visits; managers see everything</span></li>
+      <li><b></b><span>Renewal opens 30 days before the AMC ends, with the full history kept</span></li>
+    </ul>
+    <div class="cta"><a class="p" href="#demo">Try the working demo</a><a class="s" href="#plans">See what's coming</a></div>
+  </div>
+  <div class="stage">
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="bubble" id="cardMsg"></div>
+  </div>
+</div></section>
+
+<style>
+#demo{background:var(--deep);color:#e4f1f3;padding:clamp(48px,7vw,88px) 0}
+#demo h2{color:#e4f1f3}#demo .intro{max-width:46em;margin:14px 0 28px;color:#b9d3d9}
+.app{background:var(--panel);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -30px #000a}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bar label{display:flex;gap:8px;align-items:center;font-weight:600}
+.bar select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.today{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.today strong{font-family:Archivo,sans-serif;font-stretch:80%;font-size:22px;font-weight:800}
+.tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:10px 10px 0 0;border-bottom:3px solid transparent;font-weight:700;white-space:nowrap}
+.tabs button[aria-selected=true]{border-bottom-color:var(--sun);background:light-dark(#f2f8f9,#13404d)}
+.tabs .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--sun);color:var(--sun-ink);font-size:12px;margin-left:6px;padding:0 6px}
+.view{padding:18px;min-height:420px}
+.toast{margin:0 18px;padding:10px 14px;border-radius:10px;background:light-dark(#eaf6ef,#143d2c);color:var(--done);font-weight:600;font-size:15px}
+.toast:empty{display:none}
+</style>
+<section id="demo"><div class="wrap">
+  <h2>Try it as a manager or a technician</h2>
+  <p class="intro">This demo runs the same scheduling rules as the real system, with five sample customers. Move the date forward to watch visits become due, go overdue, trigger WhatsApp reminders and open renewals.</p>
+  <div class="app">
+    <div class="bar">
+      <label for="who">Viewing as</label>
+      <select id="who"></select>
+      <div class="today"><span class="muted">Today in the demo</span><strong id="todayLbl"></strong>
+        <button class="sun" id="plus7">Move 7 days ahead</button><button id="plus30">30 days ahead</button><button id="reset">Reset</button></div>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="toast" id="toast" role="status"></p>
+    <div class="view" id="view"></div>
+  </div>
+  <p class="note" style="color:#9cbcc4;margin-top:12px">Sample customers, numbers and messages. Nothing is sent or saved.</p>
+</div></section>
+
+<style>
+/* task list */
+.groups{display:grid;gap:22px}
+.group h3{font-size:22px;font-weight:800;display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.group h3 .dot{width:12px;height:12px;border-radius:50%}
+.tasks{display:grid;gap:10px}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:12px;padding:12px 14px}
+.task .who{font-weight:700}.task .what{font-size:14px;color:var(--soft)}
+.task .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.task .acts button{min-height:40px;padding:0 12px;font-size:15px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;border:1.5px solid currentColor;margin-left:6px;vertical-align:1px}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft)}
+@media(max-width:600px){.task{grid-template-columns:minmax(0,1fr)}.task .acts{justify-content:flex-start}}
+/* customers */
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td button{min-height:38px;padding:0 10px;font-size:14px;margin:2px 4px 2px 0}
+.addc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+.addc label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.addc input,.addc select{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.warn{grid-column:1/-1;color:var(--due);font-weight:600;font-size:14px;margin:0}
+.warn:empty{display:none}
+/* whatsapp */
+.phone{max-width:520px;margin:0 auto;background:light-dark(#efe7dc,#0b1f19);border-radius:16px;padding:14px;display:grid;gap:10px;max-height:520px;overflow:auto}
+.phone .bubble{margin:0;justify-self:stretch}
+.phone .to{font-size:12px;color:var(--soft)}
+</style>
+
+<style>
+.band{padding:clamp(48px,7vw,88px) 0}
+.band .intro{max-width:46em;margin:14px 0 32px;font-size:17px}
+.steps{display:grid;gap:12px;counter-reset:s}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step .num{font-family:Archivo,sans-serif;font-stretch:75%;font-weight:900;font-size:40px;line-height:1;color:var(--soft)}
+.step.built{border:2px solid var(--done)}.step.built .num{color:var(--done)}
+.step h3{font-size:24px;font-weight:800;margin-bottom:6px}.step p{margin:0;color:var(--soft)}
+.tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.tag.b{background:var(--done);color:var(--panel)}.tag.n{background:var(--sun);color:var(--sun-ink)}.tag.l{border:1.5px solid var(--line);color:var(--soft)}
+.addons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:28px}
+.addons div{border:1.5px dashed var(--line);border-radius:12px;padding:14px 16px}
+.addons b{display:block;font-size:17px}.addons span{color:var(--soft);font-size:15px}
+@media(max-width:600px){.step{grid-template-columns:40px minmax(0,1fr)}.step .tag{grid-column:2;justify-self:start}.step .num{font-size:30px}}
+</style>
+<section class="band" id="plans"><div class="wrap">
+  <h2>What's built, and what comes next</h2>
+  <p class="intro">The scheduling engine and WhatsApp reminders are built and tested. The rest is delivered in this order, each step usable as soon as it lands.</p>
+  <div class="steps" id="steps"></div>
+  <h3 style="font-size:26px;font-weight:800;margin-top:40px">Optional add-ons</h3>
+  <div class="addons" id="addons"></div>
+</div></section>
+
+<style>
+#project{background:var(--panel);border-top:1px solid var(--line)}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:start}
+.ms{display:grid;gap:16px}
+.ms .r{display:grid;gap:6px}
+.ms .top{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.ms .track{height:18px;border-radius:9px;background:var(--bg);overflow:hidden}
+.ms .fill{height:100%;background:var(--sun);border-right:3px solid var(--sun-ink)}
+.ms .amt{font-family:Archivo,sans-serif;font-stretch:80%;font-weight:800;font-size:22px;white-space:nowrap}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:2px solid var(--ink);padding-top:14px;margin-top:6px;flex-wrap:wrap}
+.total b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:32px;font-weight:900}
+.terms{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.terms li{padding-left:22px;position:relative}.terms li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+@media(max-width:860px){.pay{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--deep);color:#b9d3d9;padding:28px 0;font-size:15px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--sun)}
+</style>
+<section class="band" id="project"><div class="wrap">
+  <h2>Project and payment</h2>
+  <p class="intro">Payment is split across three milestones, so you pay as you see the system working.</p>
+  <div class="pay">
+    <div>
+      <div class="ms" id="ms"></div>
+      <div class="total"><span>Project total</span><b id="total"></b></div>
+    </div>
+    <ul class="terms" id="terms"></ul>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span id="byline"></span><span id="contact"></span></div></footer>
+
+<script>
+{
+/* ---------------- Settings for the client presentation ----------------
+   Fill in price and contact before sharing. Leave price null to show
+   "As per quotation". Amounts are in rupees, before GST. */
+const PROJECT = {
+  developer: "Gaurav Karmakar",
+  email: "",
+  phone: "",
+  price: null,
+  gstNote: "GST extra as applicable.",
+  milestones: [
+    { name: "Advance on requirement sign-off", share: 40 },
+    { name: "Demo of core modules", share: 30 },
+    { name: "Go-live and handover", share: 30 },
+  ],
+};
+
+const ROADMAP = [
+  { t: "Scheduling engine and WhatsApp reminders", d: "AMC years with 4 services, 15-day task list, extra and one-time visits, renewal, role-based access, customer and staff reminders.", s: "b" },
+  { t: "Payments and pending dues", d: "Billed and received amounts for product sales, AMC fees, extra and one-time visits. Part payments, instalments for selected customers, overdue dues.", s: "n" },
+  { t: "Service forms for the field team", d: "Your own checklist for each segment, built without a developer: text, numbers, yes or no, photos and customer signature, filled on the phone.", s: "l" },
+  { t: "Screens for managers and technicians", d: "Phone-friendly screens to add customers, assign work, close visits and record money collected on site.", s: "l" },
+  { t: "Dashboards", d: "Money received each month by segment, product sales, services due this week, overdue visits and renewals due in the next 30 days.", s: "l" },
+  { t: "Customer history report", d: "A PDF of any customer's AMC years, visits, form answers, photos and amounts, with tick boxes for what to include.", s: "l" },
+];
+const ADDONS = [
+  ["Quotations", "Create, send and track quotations, then turn an accepted one into an AMC."],
+  ["GST invoices and receipts", "Invoice and receipt PDFs for every payment."],
+  ["Online payment collection", "Customers pay by UPI or card from a link."],
+  ["Excel import", "Bring in existing customers and running AMCs."],
+  ["ERP connection", "Send customers, payments and renewals to your accounting or ERP software."],
+  ["Android app", "A dedicated app for technicians, including offline visits."],
+];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const rupee = (n) => "₹" + Number(n).toLocaleString("en-IN");
+
+/* ---------------- dates as YYYY-MM-DD strings ---------------- */
+const pad = (n) => String(n).padStart(2, "0");
+const iso = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const addDays = (s, n) => { const d = parse(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const addMonths = (s, n) => {
+  const d = parse(s), mi = d.getUTCMonth() + n, y = d.getUTCFullYear() + Math.floor(mi / 12), m = ((mi % 12) + 12) % 12;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
+};
+const fmt = (s) => parse(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+
+/* ---------------- hero: the service card ---------------- */
+const card = { year: 1, start: addMonths(localToday(), -2), done: 0 };
+function drawCard() {
+  const end = addDays(addMonths(card.start, 12), -1);
+  const slots = [1, 2, 3, 4].map((n) => {
+    const due = addMonths(card.start, 3 * n);
+    const inner = n <= card.done
+      ? `<div class="stamp">Serviced<em>${fmt(due).replace(/ \d{4}$/, "")}</em></div>`
+      : `<div class="due">Due<br><b>${fmt(due)}</b></div>`;
+    return `<div class="slot"><small>${n}</small>${inner}</div>`;
+  }).join("");
+  const label = card.done < 4 ? `Close service ${card.done + 1}` : `Renew for year ${card.year + 1}`;
+  $("card").innerHTML = `<h3>AMC service card</h3>
+    <div class="meta"><span>Customer</span><span>Sharma, Salt Lake</span><span>Product</span><span>RO purifier AquaPro X5</span>
+    <span>AMC year</span><span>${card.year} · ${fmt(card.start)} to ${fmt(end)}</span></div>
+    <div class="slots">${slots}</div>
+    <div class="row"><span>${card.done} of 4 services done</span><button class="go" id="cardBtn">${label}</button></div>`;
+  let msg;
+  if (card.done < 4) {
+    const due = addMonths(card.start, 3 * (card.done + 1));
+    msg = `Hi Sharma, your AMC service ${card.done + 1} of 4 with Demo RO Services is due on ${fmt(due)}. Our technician will contact you.`;
+  } else {
+    msg = `Hi Sharma, your AMC with Demo RO Services ends on ${fmt(end)}. Reply to renew and keep your free services.`;
+  }
+  $("cardMsg").innerHTML = `<div class="from">WhatsApp reminder sent automatically</div>${esc(msg)}<div class="t">2 days before</div>`;
+  $("cardBtn").onclick = () => {
+    if (card.done < 4) card.done++;
+    else { card.start = addMonths(card.start, 12); card.year++; card.done = 0; }
+    drawCard();
+    $("cardBtn").focus();
+  };
+}
+drawCard();
+
+/* ---------------- demo: same rules as the backend ---------------- */
+const RULES = { perYear: 4, gapMonths: 3, visibleDays: 15, renewalWindow: 30, customerReminderDays: 2 };
+const SEG = { sys: "AMC with System", amc: "AMC", one: "One-time service" };
+const USERS = [
+  { id: "mgr", name: "Priya", label: "Priya, manager", role: "manager" },
+  { id: "ravi", name: "Ravi", label: "Ravi, technician", role: "service" },
+  { id: "amit", name: "Amit", label: "Amit, technician", role: "service" },
+];
+const userName = (id) => USERS.find((u) => u.id === id).name;
+let S, seq;
+
+function seed() {
+  const t = localToday();
+  seq = 1;
+  S = { today: t, who: "mgr", tab: "tasks", customers: [], enr: [], years: [], tasks: [], wa: [], keys: {} };
+  // [name, mobile, segment, technician, AMC started N days ago, fee, services already done]
+  const rows = [
+    ["Sharma", "98111 00001", "sys", "ravi", 100, 3500, 1],
+    ["Verma", "98111 00002", "amc", "amit", 95, 3000, 0],
+    ["Iyer", "98111 00003", "sys", "ravi", 80, 3500, 0],
+    ["Khan", "98111 00004", "amc", "amit", 20, 3000, 0],
+    ["Das", "98111 00005", "sys", "ravi", 340, 3500, 3],
+  ];
+  rows.forEach(([name, mobile, seg, tech, back, fee, done]) => {
+    const c = addCustomer(name, mobile);
+    const e = addEnrollment(c.id, seg, tech);
+    startAMC(e, addDays(t, -back), fee);
+    for (let n = 1; n <= done; n++) completeTo(e, n);
+  });
+  const c = addCustomer("Bose", "98111 00006");
+  const e = addEnrollment(c.id, "one", "amit");
+  S.tasks.push({ id: seq++, enr: e.id, year: null, kind: "one", seq: null, due: addDays(t, 3), state: "open", to: "amit", billed: 800, got: 0, desc: "Purifier leaking from the tap" });
+  S.wa = []; S.keys = {};
+  runReminders(true);
+}
+function addCustomer(name, mobile) { const c = { id: seq++, code: "C" + pad(S.customers.length + 1).padStart(3, "0"), name, mobile }; S.customers.push(c); return c; }
+function addEnrollment(cust, seg, to) { const e = { id: seq++, cust, seg, to }; S.enr.push(e); return e; }
+function completeTo(e, n) { S.tasks.filter((t) => t.enr === e.id && t.kind === "inc" && t.seq <= n && t.state !== "done").forEach((t) => closeTask(t, true)); }
+
+const custOf = (enrId) => S.customers.find((c) => c.id === S.enr.find((e) => e.id === enrId).cust);
+const enrOf = (id) => S.enr.find((e) => e.id === id);
+const yearsOf = (enrId) => S.years.filter((y) => y.enr === enrId).sort((a, b) => a.n - b.n);
+const currentYear = (enrId) => yearsOf(enrId).at(-1);
+
+function incTask(year, n) {
+  const e = enrOf(year.enr);
+  S.tasks.push({ id: seq++, enr: e.id, year: year.id, kind: "inc", seq: n, due: addMonths(year.start, RULES.gapMonths * n), state: "open", to: e.to, billed: null, got: 0 });
+}
+function startAMC(e, start, fee) {
+  const prev = currentYear(e.id);
+  const y = { id: seq++, enr: e.id, n: prev ? prev.n + 1 : 1, start, end: addDays(addMonths(start, 12), -1), fee };
+  S.years.push(y); incTask(y, 1); return y;
+}
+function nextIfNeeded(t) {
+  if (t.kind !== "inc" || t.seq >= RULES.perYear) return null;
+  if (S.tasks.some((x) => x.year === t.year && x.kind === "inc" && x.seq === t.seq + 1)) return null;
+  incTask(S.years.find((y) => y.id === t.year), t.seq + 1); return S.tasks.at(-1);
+}
+function closeTask(t, quiet) { t.state = "done"; t.got = t.billed || 0; const n = nextIfNeeded(t); if (!quiet) say(n ? `Visit closed. Service ${n.seq} of 4 scheduled for ${fmt(n.due)}.` : t.kind === "inc" ? "Visit closed. All 4 services for this year are done, so renewal is now open." : `Visit closed. ${rupee(t.got)} recorded.`); }
+function canRenew(y) {
+  if (currentYear(y.enr) !== y) return false;
+  if (S.today >= addDays(y.end, -RULES.renewalWindow)) return true;
+  return S.tasks.some((t) => t.year === y.id && t.kind === "inc" && t.seq === RULES.perYear && t.state === "done");
+}
+function status(t) {
+  if (t.state !== "open") return t.state;
+  if (t.due < S.today) return "overdue";
+  if (t.due <= addDays(S.today, RULES.visibleDays)) return "due";
+  return "upcoming";
+}
+const label = (t) => t.kind === "inc" ? `AMC service ${t.seq} of 4` : t.kind === "extra" ? "Extra service" : "One-time visit";
+
+/* WhatsApp job: idempotent, like the real one. */
+function send(key, to, name, text, kind) { if (S.keys[key]) return; S.keys[key] = 1; S.wa.unshift({ to, name, text, kind, date: S.today }); }
+function runReminders(withDigest) {
+  const end = addDays(S.today, RULES.customerReminderDays);
+  S.tasks.filter((t) => t.state === "open" && t.due >= S.today && t.due <= end).forEach((t) => {
+    const c = custOf(t.enr);
+    send(`svc:${t.id}:${t.due}`, c.mobile, c.name, `Hi ${c.name}, your ${label(t).toLowerCase().replace("amc", "AMC")} with Demo RO Services is due on ${fmt(t.due)}. Our technician will contact you.`, "Customer");
+  });
+  S.enr.forEach((e) => {
+    const y = currentYear(e.id);
+    if (y && y.end >= S.today && y.end <= addDays(S.today, RULES.renewalWindow)) {
+      const c = custOf(e.id);
+      send(`renew:${y.id}`, c.mobile, c.name, `Hi ${c.name}, your AMC with Demo RO Services ends on ${fmt(y.end)}. Reply to renew and keep your free services.`, "Renewal");
+    }
+  });
+  if (!withDigest) return;
+  USERS.filter((u) => u.role === "service").forEach((u) => {
+    const mine = S.tasks.filter((t) => t.to === u.id);
+    const due = mine.filter((t) => status(t) === "due").length, over = mine.filter((t) => status(t) === "overdue").length;
+    if (due + over) send(`digest:${u.id}:${S.today}`, "Staff", u.name, `Good morning ${u.name}. You have ${due} services due and ${over} overdue. Open the app for details.`, "Technician");
+  });
+}
+function advance(days) {
+  for (let i = 0; i < days; i++) { S.today = addDays(S.today, 1); runReminders(i === days - 1); }
+  say(`Moved to ${fmt(S.today)}. ${S.wa.filter((m) => m.date > addDays(S.today, -days)).length} WhatsApp reminders went out on the way.`);
+  render();
+}
+
+/* ---------------- demo rendering ---------------- */
+let toastTimer;
+function say(msg) { $("toast").textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 6000); }
+const me = () => USERS.find((u) => u.id === S.who);
+const isMgr = () => me().role === "manager";
+
+function visibleTasks() {
+  const mine = isMgr() ? S.tasks : S.tasks.filter((t) => t.to === S.who);
+  return isMgr() ? mine : mine.filter((t) => ["overdue", "due", "in_progress"].includes(status(t)));
+}
+const GROUPS = [
+  ["overdue", "Overdue", "var(--over)"], ["in_progress", "Visit in progress", "var(--sun)"],
+  ["due", "Due in the next 15 days", "var(--due)"], ["upcoming", "Upcoming", "var(--line)"], ["done", "Completed", "var(--done)"],
+];
+function tasksView() {
+  const list = visibleTasks().slice().sort((a, b) => a.due.localeCompare(b.due));
+  const shown = GROUPS.filter(([k]) => isMgr() || k !== "upcoming");
+  const html = shown.map(([k, title, color]) => {
+    let items = list.filter((t) => status(t) === k);
+    if (k === "done") items = items.slice(-5).reverse();
+    if (k === "upcoming") items = items.slice(0, 6);
+    if (!items.length) return k === "done" || k === "upcoming" || k === "in_progress" ? "" : `<div class="group"><h3><span class="dot" style="background:${color}"></span>${title}</h3><div class="empty">Nothing ${k === "overdue" ? "overdue. Good." : "due right now. Move the date forward to see visits arrive."}</div></div>`;
+    return `<div class="group"><h3><span class="dot" style="background:${color}"></span>${title}</h3><div class="tasks">${items.map((t) => taskRow(t, color)).join("")}</div></div>`;
+  }).join("");
+  const intro = isMgr() ? "Managers see every visit, including those more than 15 days away." : `${me().name} sees only visits assigned to him, from 15 days before they are due.`;
+  return `<p class="muted" style="margin-top:0">${intro}</p><div class="groups">${html}</div>`;
+}
+function taskRow(t, color) {
+  const c = custOf(t.enr), e = enrOf(t.enr), st = status(t), mine = t.to === S.who;
+  const acts = [];
+  const near = st !== "upcoming";
+  if (t.state === "open" && near && (mine || isMgr())) acts.push(`<button data-a="start" data-id="${t.id}">Start visit</button>`);
+  if ((t.state === "open" || t.state === "in_progress") && near && (mine || isMgr())) acts.push(`<button class="go" data-a="close" data-id="${t.id}">Close visit${t.billed ? `, collect ${rupee(t.billed)}` : ""}</button>`);
+  if ((t.state === "open") && isMgr()) acts.push(`<button data-a="later" data-id="${t.id}">Move 7 days later</button>`);
+  const when = t.state === "done" ? "Closed" : `Due ${fmt(t.due)}`;
+  return `<div class="task" style="--c:${color}"><div><div class="who">${esc(c.name)}<span class="chip">${SEG[e.seg]}</span></div>
+    <div class="what">${label(t)} · ${when}${isMgr() ? ` · ${userName(t.to)}` : ""}${t.desc ? ` · ${esc(t.desc)}` : ""}</div></div>
+    <div class="acts">${acts.join("")}</div></div>`;
+}
+function customersView() {
+  const enrs = S.enr.filter((e) => isMgr() || e.to === S.who);
+  const rows = enrs.map((e) => {
+    const c = S.customers.find((x) => x.id === e.cust), y = currentYear(e.id);
+    const next = S.tasks.filter((t) => t.enr === e.id && (t.state === "open" || t.state === "in_progress")).sort((a, b) => a.due.localeCompare(b.due))[0];
+    const acts = isMgr() && y ? [
+      `<button data-a="extra" data-id="${e.id}">Add extra service, ${rupee(500)}</button>`,
+      canRenew(y) ? `<button class="sun" data-a="renew" data-id="${e.id}">Renew</button>` : `<button disabled title="Opens 30 days before the AMC ends or after service 4">Renew</button>`,
+    ].join("") : "";
+    return `<tr><td><b>${esc(c.name)}</b><br><span class="note">${c.code} · ${esc(c.mobile)}</span></td><td>${SEG[e.seg]}</td>
+      <td>${y ? `Year ${y.n} (${y.n - 1} renewals)<br><span class="note">${fmt(y.start)} to ${fmt(y.end)} · ${rupee(y.fee)}</span>` : "No AMC"}</td>
+      <td>${next ? `${label(next)}<br><span class="note">${fmt(next.due)}</span>` : "None open"}</td><td>${userName(e.to)}</td><td>${acts}</td></tr>`;
+  }).join("");
+  const form = isMgr() ? `<form class="addc" id="addForm"><label>Name<input id="nName" required autocomplete="off"></label>
+    <label>Mobile<input id="nMobile" required inputmode="tel" autocomplete="off"></label>
+    <label>Segment<select id="nSeg"><option value="sys">AMC with System</option><option value="amc">AMC</option></select></label>
+    <label>Technician<select id="nTech"><option value="ravi">Ravi</option><option value="amit">Amit</option></select></label>
+    <label>AMC amount, ₹<input id="nFee" type="number" min="1" value="3500"></label>
+    <button class="go" type="submit">Add customer and start AMC</button><p class="warn" id="dupe"></p></form>` : "";
+  return `${form}<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Segment</th><th>AMC</th><th>Next visit</th><th>Technician</th><th>${isMgr() ? "Actions" : ""}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function waView() {
+  if (!S.wa.length) return `<div class="empty">No messages yet. Move the date forward.</div>`;
+  return `<p class="muted" style="margin-top:0">Each reminder is sent once, even if the job runs every hour. A rescheduled visit gets a fresh reminder.</p>
+    <div class="phone">${S.wa.slice(0, 40).map((m) => `<div><div class="to">${m.kind} · ${esc(m.name)} · ${fmt(m.date)}</div><div class="bubble">${esc(m.text)}</div></div>`).join("")}</div>`;
+}
+function render() {
+  $("todayLbl").textContent = fmt(S.today);
+  const counts = { tasks: visibleTasks().filter((t) => ["overdue", "due"].includes(status(t))).length, wa: S.wa.length };
+  const tabs = [["tasks", isMgr() ? "All visits" : "My visits"], ["customers", "Customers"], ["wa", "WhatsApp sent"]];
+  $("tabs").innerHTML = tabs.map(([k, l]) => `<button role="tab" id="tab-${k}" aria-selected="${S.tab === k}" data-tab="${k}">${l}${counts[k] ? `<span class="n">${counts[k]}</span>` : ""}</button>`).join("");
+  $("view").innerHTML = S.tab === "tasks" ? tasksView() : S.tab === "customers" ? customersView() : waView();
+  try { window.claude?.hot?.snapshot?.(() => ({ S, seq })); } catch (e) {}
+}
+
+$("who").innerHTML = USERS.map((u) => `<option value="${u.id}">${u.label}</option>`).join("");
+$("who").onchange = (e) => { S.who = e.target.value; render(); };
+$("plus7").onclick = () => advance(7);
+$("plus30").onclick = () => advance(30);
+$("reset").onclick = () => { seed(); $("who").value = S.who; say("Demo reset to today."); render(); };
+$("tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { S.tab = b.dataset.tab; render(); $("tab-" + S.tab).focus(); } };
+$("view").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const id = Number(b.dataset.id), a = b.dataset.a;
+  if (a === "start") { const t = S.tasks.find((x) => x.id === id); t.state = "in_progress"; say(`${userName(t.to)} started the visit at ${custOf(t.enr).name}.`); }
+  if (a === "close") closeTask(S.tasks.find((x) => x.id === id));
+  if (a === "later") { const t = S.tasks.find((x) => x.id === id); t.due = addDays(t.due, 7); say(`Moved to ${fmt(t.due)}. The customer will get a fresh reminder.`); }
+  if (a === "extra") { const y = currentYear(id); S.tasks.push({ id: seq++, enr: id, year: y.id, kind: "extra", seq: null, due: addDays(S.today, 3), state: "open", to: enrOf(id).to, billed: 500, got: 0, desc: "Extra visit" }); say("Extra service added. It does not use up one of the 4 included services."); }
+  if (a === "renew") { const y = currentYear(id), ny = startAMC(enrOf(id), addDays(y.end, 1), y.fee); say(`Renewed. Year ${ny.n} runs ${fmt(ny.start)} to ${fmt(ny.end)}, and service 1 is scheduled. Earlier years stay in the history.`); }
+  runReminders(false); render();
+});
+$("view").addEventListener("input", (e) => {
+  if (e.target.id !== "nMobile") return;
+  const digits = e.target.value.replace(/\D/g, "").slice(-10);
+  const hit = digits.length === 10 && S.customers.find((c) => c.mobile.replace(/\D/g, "") === digits);
+  $("dupe").textContent = hit ? `This mobile number already belongs to ${hit.name} (${hit.code}). You can still add the customer.` : "";
+});
+$("view").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("nName").value.trim(), mobile = $("nMobile").value.trim(), fee = Number($("nFee").value);
+  if (!name || !mobile || !(fee > 0)) return;
+  const c = addCustomer(name, mobile), en = addEnrollment(c.id, $("nSeg").value, $("nTech").value);
+  const y = startAMC(en, S.today, fee);
+  say(`${name} added. AMC year 1 started and service 1 is due on ${fmt(S.tasks.at(-1).due)}.`);
+  runReminders(false); render();
+});
+
+const boot = (d) => { if (d && d.S) { S = d.S; seq = d.seq; } else seed(); $("who").value = S.who; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+
+/* ---------------- plans and payment ---------------- */
+const TAG = { b: ["b", "Built"], n: ["n", "Next"], l: ["l", "Planned"] };
+$("steps").innerHTML = ROADMAP.map((r, i) => `<div class="step${r.s === "b" ? " built" : ""}"><div class="num">${i + 1}</div><div><h3>${r.t}</h3><p>${r.d}</p></div><span class="tag ${TAG[r.s][0]}">${TAG[r.s][1]}</span></div>`).join("");
+$("addons").innerHTML = ADDONS.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("");
+$("ms").innerHTML = PROJECT.milestones.map((m) => `<div class="r"><div class="top"><span>${m.name}</span><span class="amt">${PROJECT.price ? rupee(Math.round(PROJECT.price * m.share / 100)) : m.share + "%"}</span></div>
+  <div class="track"><div class="fill" style="width:${m.share}%"></div></div><span class="note">${m.share}% of the project total</span></div>`).join("");
+$("total").textContent = PROJECT.price ? rupee(PROJECT.price) : "As per quotation";
+$("terms").innerHTML = [
+  "Each milestone is invoiced when it is reached, and work on the next one starts after payment.",
+  "The first milestone fixes the scope: flows, forms and open questions are agreed in writing.",
+  "Add-ons are quoted separately and can be added at any time.",
+  PROJECT.gstNote,
+].map((t) => `<li>${t}</li>`).join("");
+$("byline").textContent = `AMCFlow · built by ${PROJECT.developer}`;
+const contact = [PROJECT.email, PROJECT.phone].filter(Boolean);
+$("contact").innerHTML = contact.length ? contact.map((c) => c.includes("@") ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : esc(c)).join(" · ") : "";
+}
+</script>
+</body>
+</html>
