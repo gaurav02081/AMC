@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMCFlow demo</title>
-<meta name="claude:search" content="A product demo for AMCFlow, software that schedules annual maintenance contract (AMC) visits for water purifier and other service businesses and sends WhatsApp reminders. Visitors stamp a yellow service card, then try a working demo as a manager or technician, move the date forward and watch visits, renewals and reminders happen. It ends with the product roadmap and the project's payment milestones.">
+<meta name="claude:search" content="A product demo for AMCFlow, software that schedules annual maintenance contract (AMC) visits for water purifier and other service businesses and sends WhatsApp reminders. Visitors stamp a yellow service card, then try a working demo as a manager or technician, move the date forward and watch visits, renewals and reminders happen. It ends with the product roadmap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ header nav a:hover{background:#15495a}
 </style>
 <header><div class="wrap">
   <a class="logo" href="#top"><i aria-hidden="true"></i>AMCFlow</a>
-  <nav aria-label="Sections"><a href="#demo">Try the demo</a><a href="#plans">Plans</a><a href="#project">Project and payment</a></nav>
+  <nav aria-label="Sections"><a href="#demo">Try the demo</a><a href="#plans">Plans</a></nav>
 </div></header>
 
 <style>
@@ -177,56 +177,9 @@ td button{min-height:38px;padding:0 10px;font-size:14px;margin:2px 4px 2px 0}
   <div class="addons" id="addons"></div>
 </div></section>
 
-<style>
-#project{background:var(--panel);border-top:1px solid var(--line)}
-.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:start}
-.ms{display:grid;gap:16px}
-.ms .r{display:grid;gap:6px}
-.ms .top{display:flex;justify-content:space-between;gap:12px;font-weight:600}
-.ms .track{height:18px;border-radius:9px;background:var(--bg);overflow:hidden}
-.ms .fill{height:100%;background:var(--sun);border-right:3px solid var(--sun-ink)}
-.ms .amt{font-family:Archivo,sans-serif;font-stretch:80%;font-weight:800;font-size:22px;white-space:nowrap}
-.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:2px solid var(--ink);padding-top:14px;margin-top:6px;flex-wrap:wrap}
-.total b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:32px;font-weight:900}
-.terms{display:grid;gap:14px;margin:0;padding:0;list-style:none}
-.terms li{padding-left:22px;position:relative}.terms li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
-@media(max-width:860px){.pay{grid-template-columns:minmax(0,1fr)}}
-footer{background:var(--deep);color:#b9d3d9;padding:28px 0;font-size:15px}
-footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-footer a{color:var(--sun)}
-</style>
-<section class="band" id="project"><div class="wrap">
-  <h2>Project and payment</h2>
-  <p class="intro">Payment is split across three milestones, so you pay as you see the system working.</p>
-  <div class="pay">
-    <div>
-      <div class="ms" id="ms"></div>
-      <div class="total"><span>Project total</span><b id="total"></b></div>
-    </div>
-    <ul class="terms" id="terms"></ul>
-  </div>
-</div></section>
-
-<footer><div class="wrap"><span id="byline"></span><span id="contact"></span></div></footer>
 
 <script>
 {
-/* ---------------- Settings for the client presentation ----------------
-   Fill in price and contact before sharing. Leave price null to show
-   "As per quotation". Amounts are in rupees, before GST. */
-const PROJECT = {
-  developer: "Gaurav Karmakar",
-  email: "",
-  phone: "",
-  price: null,
-  gstNote: "GST extra as applicable.",
-  milestones: [
-    { name: "Advance on requirement sign-off", share: 40 },
-    { name: "Demo of core modules", share: 30 },
-    { name: "Go-live and handover", share: 30 },
-  ],
-};
-
 const ROADMAP = [
   { t: "Scheduling engine and WhatsApp reminders", d: "AMC years with 4 services, 15-day task list, extra and one-time visits, renewal, role-based access, customer and staff reminders.", s: "b" },
   { t: "Payments and pending dues", d: "Billed and received amounts for product sales, AMC fees, extra and one-time visits. Part payments, instalments for selected customers, overdue dues.", s: "n" },
@@ -504,22 +457,11 @@ $("view").addEventListener("submit", (e) => {
 const boot = (d) => { if (d && d.S) { S = d.S; seq = d.seq; } else seed(); $("who").value = S.who; render(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 
-/* ---------------- plans and payment ---------------- */
+/* ---------------- plans ---------------- */
 const TAG = { b: ["b", "Built"], n: ["n", "Next"], l: ["l", "Planned"] };
 $("steps").innerHTML = ROADMAP.map((r, i) => `<div class="step${r.s === "b" ? " built" : ""}"><div class="num">${i + 1}</div><div><h3>${r.t}</h3><p>${r.d}</p></div><span class="tag ${TAG[r.s][0]}">${TAG[r.s][1]}</span></div>`).join("");
 $("addons").innerHTML = ADDONS.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("");
-$("ms").innerHTML = PROJECT.milestones.map((m) => `<div class="r"><div class="top"><span>${m.name}</span><span class="amt">${PROJECT.price ? rupee(Math.round(PROJECT.price * m.share / 100)) : m.share + "%"}</span></div>
-  <div class="track"><div class="fill" style="width:${m.share}%"></div></div><span class="note">${m.share}% of the project total</span></div>`).join("");
-$("total").textContent = PROJECT.price ? rupee(PROJECT.price) : "As per quotation";
-$("terms").innerHTML = [
-  "Each milestone is invoiced when it is reached, and work on the next one starts after payment.",
-  "The first milestone fixes the scope: flows, forms and open questions are agreed in writing.",
-  "Add-ons are quoted separately and can be added at any time.",
-  PROJECT.gstNote,
-].map((t) => `<li>${t}</li>`).join("");
-$("byline").textContent = `AMCFlow · built by ${PROJECT.developer}`;
-const contact = [PROJECT.email, PROJECT.phone].filter(Boolean);
-$("contact").innerHTML = contact.length ? contact.map((c) => c.includes("@") ? `<a href="mailto:${esc(c)}">${esc(c)}</a>` : esc(c)).join(" · ") : "";
+
 }
 </script>
 </body>
